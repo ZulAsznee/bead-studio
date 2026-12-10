@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToolBar?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Rectangle?>
+
+<BorderPane fx:id="rootPane" prefHeight="780.0" prefWidth="1280.0" styleClass="jfx-window"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.dishvets.beadstudio.ui.MainController">
+
+    <!-- TOP: MenuBar + ToolBar -->
+    <top>
+        <VBox>
+            <MenuBar styleClass="jfx-menubar">
+                <Menu text="Файл">
+                    <MenuItem text="Відкрити зображення..." onAction="#onOpenImage"/>
+                    <MenuItem text="Відкрити проєкт (.beadproj)..." onAction="#onOpenProject"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Зберегти проєкт (.beadproj)" onAction="#onSaveProject"/>
+                    <MenuItem text="Зберегти як..." onAction="#onSaveProjectAs"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Вихід" onAction="#onExit"/>
+                </Menu>
+                <Menu text="Правка">
+                    <MenuItem fx:id="menuUndo" text="Скасувати (Ctrl+Z)" onAction="#onUndo" disable="true"/>
+                    <MenuItem fx:id="menuRedo" text="Повторити (Ctrl+Y)" onAction="#onRedo" disable="true"/>
+                </Menu>
+                <Menu text="Вигляд">
+                    <MenuItem text="Масштаб +" onAction="#onZoomIn"/>
+                    <MenuItem text="Масштаб −" onAction="#onZoomOut"/>
+                    <MenuItem text="Скинути масштаб (100%)" onAction="#onZoomReset"/>
+                </Menu>
+                <Menu text="Експорт">
+                    <MenuItem text="Експорт BOM (CSV)..." onAction="#onExportBomCsv"/>
+                    <MenuItem text="Експорт схеми з легендою (PNG)..." onAction="#onExportPng"/>
+                    <MenuItem text="Друк / Експорт PDF..." onAction="#onExportPdf"/>
+                </Menu>
+                <Menu text="Довідка">
+                    <MenuItem text="Про програму" onAction="#onAbout"/>
+                </Menu>
+            </MenuBar>
+
+            <ToolBar styleClass="jfx-toolbar">
+                <Button text="📂 Відкрити зображення" styleClass="jfx-btn" onAction="#onOpenImage"/>
+                <Button fx:id="btnGenerateTop" text="⚙ Згенерувати схему" styleClass="jfx-btn, jfx-btn-primary"
+                        onAction="#onGeneratePattern"/>
+                <Separator orientation="VERTICAL"/>
+                <Label text="Масштаб:" styleClass="muted-label"/>
+                <Button text="−" styleClass="jfx-btn, jfx-btn-compact" onAction="#onZoomOut"/>
+                <Label fx:id="zoomLabel" text="100%" styleClass="zoom-label"/>
+                <Button text="+" styleClass="jfx-btn, jfx-btn-compact" onAction="#onZoomIn"/>
+                <Separator orientation="VERTICAL"/>
+                <ToggleButton fx:id="btnGridToggle" text="▦ Сітка 10×10" selected="true"
+                              styleClass="jfx-btn, jfx-btn-toggle" onAction="#onToggleGrid"/>
+                <ToggleButton fx:id="btnSymbolsToggle" text="❖ Символи" selected="true"
+                              styleClass="jfx-btn, jfx-btn-toggle" onAction="#onToggleSymbols"/>
+                <Separator orientation="VERTICAL"/>
+                <Label text="Пензель:" styleClass="muted-label"/>
+                <HBox alignment="CENTER_LEFT" spacing="6.0" styleClass="brush-badge">
+                    <Rectangle fx:id="brushSwatch" width="13.0" height="13.0" arcWidth="3.0" arcHeight="3.0"
+                               fill="#DC2626" stroke="#64748B"/>
+                    <Label fx:id="brushLabel" text="—" styleClass="brush-text"/>
+                </HBox>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Button text="💾 Зберегти .beadproj" styleClass="jfx-btn" onAction="#onSaveProject"/>
+                <Button text="📄 Експорт PDF" styleClass="jfx-btn" onAction="#onExportPdf"/>
+                <Button text="📊 Експорт BOM (CSV)" styleClass="jfx-btn" onAction="#onExportBomCsv"/>
+            </ToolBar>
+        </VBox>
+    </top>
+
+    <!-- CENTER: 3-Pane SplitPane -->
+    <center>
+        <SplitPane fx:id="mainSplitPane" dividerPositions="0.24, 0.72" styleClass="jfx-splitpane">
+
+            <!-- LEFT PANE: Pattern Parameters -->
+            <ScrollPane fitToWidth="true" styleClass="left-pane-scroll" minWidth="230.0">
+                <VBox spacing="11.0" styleClass="left-pane-content">
+                    <padding>
+                        <Insets top="14.0" right="14.0" bottom="14.0" left="14.0"/>
+                    </padding>
+
+                    <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="pane-header-row">
+                        <Label text="Параметри схеми" styleClass="pane-title"/>
+                        <Pane HBox.hgrow="ALWAYS"/>
+                        <Label text="Конфігурація" styleClass="badge-neutral"/>
+                    </HBox>
+
+                    <VBox spacing="4.0">
+                        <Label text="Зразок макета для тесту:" styleClass="field-label"/>
+                        <ComboBox fx:id="presetCombo" maxWidth="Infinity" styleClass="jfx-select"/>
+                    </VBox>
+
+                    <GridPane hgap="8.0" vgap="4.0">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50.0"/>
+                            <ColumnConstraints percentWidth="50.0"/>
+                        </columnConstraints>
+                        <Label text="Ширина (біс.):" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label text="Висота (біс.):" styleClass="field-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Spinner fx:id="widthSpinner" maxWidth="Infinity" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <Spinner fx:id="heightSpinner" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    </GridPane>
+
+                    <VBox spacing="4.0">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Макс. кількість кольорів:" styleClass="field-label"/>
+                            <Pane HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="maxColorsLabel" text="8" styleClass="slider-value-label"/>
+                        </HBox>
+                        <Slider fx:id="maxColorsSlider" min="4.0" max="32.0" value="8.0"
+                                blockIncrement="1.0" majorTickUnit="4.0" snapToTicks="true"/>
+                    </VBox>
+
+                    <VBox spacing="4.0">
+                        <Label text="Палітра бісеру:" styleClass="field-label"/>
+                        <ComboBox fx:id="paletteCombo" maxWidth="Infinity" styleClass="jfx-select"/>
+                    </VBox>
+
+                    <Separator/>
+
+                    <Label text="Алгоритми обробки" styleClass="section-header"/>
+
+                    <CheckBox fx:id="adaptiveCheck" selected="true" wrapText="true"
+                              text="Адаптивне масштабування (Content-Adaptive Downscaling)"/>
+
+                    <CheckBox fx:id="despeckleCheck" selected="false" wrapText="true"
+                              text="Фільтрація поодинокого шуму (Despeckle)"/>
+
+                    <GridPane hgap="8.0" vgap="4.0">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50.0"/>
+                            <ColumnConstraints percentWidth="50.0"/>
+                        </columnConstraints>
+                        <Label text="Поріг CIEDE2000 ΔE:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label text="Запас бісеру (%):" styleClass="field-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <TextField fx:id="deltaEField" text="2.3" styleClass="jfx-input" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="reserveField" text="15" styleClass="jfx-input" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    </GridPane>
+
+                    <Button fx:id="btnGenerateLeft" text="✨ Згенерувати схему" maxWidth="Infinity"
+                            styleClass="jfx-btn, jfx-btn-primary, jfx-btn-large" onAction="#onGeneratePattern"/>
+
+                    <!-- Cell Inspector -->
+                    <VBox spacing="6.0" styleClass="inspector-card">
+                        <Label text="ІНСПЕКТОР КОМІРКИ" styleClass="inspector-title"/>
+                        <HBox fx:id="inspectorSwatchBox" alignment="CENTER_LEFT" spacing="8.0" visible="false" managed="false">
+                            <Rectangle fx:id="inspectorSwatch" width="14.0" height="14.0" arcWidth="3.0" arcHeight="3.0"
+                                       stroke="#64748B"/>
+                            <Label text="Активна комірка" styleClass="muted-small"/>
+                        </HBox>
+                        <Label fx:id="cellInspectorLabel" wrapText="true" styleClass="inspector-text"
+                               text="Наведіть або клікніть по бісерині на полотні, щоб змінити її колір обраним пензлем."/>
+                    </VBox>
+                </VBox>
+            </ScrollPane>
+
+            <!-- CENTER PANE: TabPane (Editor / Comparison) -->
+            <TabPane tabClosingPolicy="UNAVAILABLE" styleClass="center-tab-pane">
+                <Tab text="Редактор схеми">
+                    <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="canvas-scroll-area">
+                        <StackPane styleClass="canvas-backdrop">
+                            <padding>
+                                <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
+                            </padding>
+                            <StackPane fx:id="editorCanvasHolder" styleClass="canvas-card"/>
+                        </StackPane>
+                    </ScrollPane>
+                </Tab>
+
+                <Tab text="Порівняння (Оригінал / Схема)">
+                    <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="compare-scroll-area">
+                        <GridPane hgap="16.0" vgap="16.0" alignment="CENTER">
+                            <padding>
+                                <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+                            </padding>
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50.0" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="50.0" hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <rowConstraints>
+                                <RowConstraints vgrow="ALWAYS"/>
+                            </rowConstraints>
+
+                            <VBox alignment="CENTER" spacing="10.0" styleClass="compare-card"
+                                  GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label text="Вхідне растрове зображення (Оригінал)" styleClass="section-header"/>
+                                <ImageView fx:id="originalImageView" fitWidth="320.0" fitHeight="320.0"
+                                           preserveRatio="true" smooth="true"/>
+                                <Label wrapText="true" textAlignment="CENTER" styleClass="muted-small"
+                                       text="Вихідний растр до застосування Content-Adaptive Downscaling та квантування CIELAB."/>
+                            </VBox>
+
+                            <VBox alignment="CENTER" spacing="10.0" styleClass="compare-card"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="Дискретна матриця схеми (після CIEDE2000)" styleClass="section-header"/>
+                                <StackPane fx:id="compareSchemeHolder" maxWidth="340.0" maxHeight="340.0"/>
+                                <Label wrapText="true" textAlignment="CENTER" styleClass="muted-small"
+                                       text="Результат дискретизації зі збереженням чітких контурів та прив’язкою до артикулів бісеру."/>
+                            </VBox>
+                        </GridPane>
+                    </ScrollPane>
+                </Tab>
+            </TabPane>
+
+            <!-- RIGHT PANE: Legend & BOM -->
+            <VBox spacing="8.0" styleClass="right-pane-content" minWidth="280.0">
+                <padding>
+                    <Insets top="14.0" right="14.0" bottom="14.0" left="14.0"/>
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="pane-header-row">
+                    <Label text="Легенда та специфікація матеріалів" styleClass="pane-title"/>
+                    <Pane HBox.hgrow="ALWAYS"/>
+                    <Label text="pattern_legend" styleClass="badge-blue"/>
+                </HBox>
+
+                <Label wrapText="true" styleClass="muted-small"
+                       text="Натисніть на рядок для вибору пензля або кнопку «Замінити» для зміни артикулу бісеру."/>
+
+                <TableView fx:id="legendTable" VBox.vgrow="ALWAYS" styleClass="legend-table">
+                    <columns>
+                        <TableColumn fx:id="colSymbol" text="Симв." prefWidth="46.0" sortable="false"/>
+                        <TableColumn fx:id="colArticle" text="Артикул" prefWidth="112.0" sortable="false"/>
+                        <TableColumn fx:id="colColor" text="Колір" prefWidth="48.0" sortable="false"/>
+                        <TableColumn fx:id="colCount" text="К-сть" prefWidth="50.0" sortable="false"/>
+                        <TableColumn fx:id="colWeight" text="Вага" prefWidth="55.0" sortable="false"/>
+                        <TableColumn fx:id="colAction" text="Дія" prefWidth="76.0" sortable="false"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+
+                <!-- BOM Summary Card -->
+                <VBox spacing="5.0" styleClass="bom-summary-card">
+                    <HBox>
+                        <Label text="Використано артикулів:" styleClass="muted-label"/>
+                        <Pane HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="bomColorsCountLabel" text="0" styleClass="bom-value"/>
+                    </HBox>
+                    <HBox>
+                        <Label text="Загальна кількість бісеру:" styleClass="muted-label"/>
+                        <Pane HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="bomBeadsCountLabel" text="0 шт." styleClass="bom-value"/>
+                    </HBox>
+                    <Separator/>
+                    <HBox>
+                        <Label text="Загальна вага (із запасом):" styleClass="field-label"/>
+                        <Pane HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="bomTotalWeightLabel" text="0.0 г" styleClass="bom-total-weight"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </SplitPane>
+    </center>
+
+    <!-- BOTTOM: StatusBar -->
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="status-bar">
+            <padding>
+                <Insets top="5.0" right="12.0" bottom="5.0" left="12.0"/>
+            </padding>
+            <Circle fx:id="statusDot" radius="4.5" fill="#10B981"/>
+            <Label fx:id="statusLabel" text="Готово до роботи" styleClass="status-text"/>
+            <Pane HBox.hgrow="ALWAYS"/>
+            <Label fx:id="metricsLabel" text="Розмір сітки: —" styleClass="status-text"/>
+            <ProgressBar fx:id="progressBar" prefWidth="140.0" prefHeight="12.0" visible="false" managed="false"/>
+        </HBox>
+    </bottom>
+</BorderPane>
