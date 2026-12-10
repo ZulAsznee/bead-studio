@@ -21,7 +21,7 @@ import java.util.Random;
 /**
  * Generates a discrete bead embroidery pattern from a raster image in 3 stages:
  * 1) Content-adaptive downscaling in CIELAB space
- * 2) K-Means++ clustering + CIEDE2000 cluster merging & palette article matching
+ * 2) K-Means++ clustering + CIEDE2000 cluster merging and palette article matching
  * 3) Optional despeckling, symbol assignment, and BOM aggregation
  */
 public final class PatternGeneratorService {
