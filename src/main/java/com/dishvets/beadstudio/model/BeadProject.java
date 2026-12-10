@@ -48,16 +48,31 @@ public class BeadProject {
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
 
+    /**
+     * Returns the number of bead rows in {@code gridMatrix}.
+     *
+     * @return grid height in beads
+     */
     @JsonIgnore
     public int getGridHeight() {
         return gridMatrix == null ? 0 : gridMatrix.length;
     }
 
+    /**
+     * Returns the number of bead columns in {@code gridMatrix}.
+     *
+     * @return grid width in beads
+     */
     @JsonIgnore
     public int getGridWidth() {
         return (gridMatrix == null || gridMatrix.length == 0) ? 0 : gridMatrix[0].length;
     }
 
+    /**
+     * Builds a lookup map from legend ID to {@link LegendEntry}.
+     *
+     * @return map keyed by {@link LegendEntry#getId()}
+     */
     @JsonIgnore
     public Map<Integer, LegendEntry> legendMap() {
         Map<Integer, LegendEntry> map = new HashMap<>();
@@ -92,6 +107,9 @@ public class BeadProject {
     /**
      * Resizes the matrix to new dimensions, preserving existing top-left cells and filling new cells
      * with the first legend ID (or 0).
+     *
+     * @param newWidth target width in beads
+     * @param newHeight target height in beads
      */
     public void resizeGrid(int newWidth, int newHeight) {
         int defaultId = legend.isEmpty() ? 0 : legend.get(0).getId();

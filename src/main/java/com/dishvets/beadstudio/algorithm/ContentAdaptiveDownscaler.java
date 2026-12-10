@@ -11,6 +11,16 @@ import java.awt.image.BufferedImage;
  */
 public final class ContentAdaptiveDownscaler {
 
+    /**
+     * Downscales the given raster image to a CIELAB matrix of size {@code targetHeight x targetWidth}.
+     *
+     * @param image source raster image
+     * @param targetWidth target grid width in beads
+     * @param targetHeight target grid height in beads
+     * @param adaptive {@code true} to apply Sobel saliency weighting for edge preservation;
+     *                 {@code false} for uniform area averaging
+     * @return 2D array {@code [row][col]} of downscaled CIELAB colors
+     */
     public LabColor[][] downscale(BufferedImage image, int targetWidth, int targetHeight, boolean adaptive) {
         if (image == null) {
             throw new IllegalArgumentException("Source image must not be null");

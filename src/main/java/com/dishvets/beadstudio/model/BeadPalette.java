@@ -12,10 +12,20 @@ public record BeadPalette(
         String beadSize,
         double avgBeadWeightGrams
 ) {
+    /**
+     * Returns the human-readable palette label with country of origin.
+     *
+     * @return formatted palette display name
+     */
     public String displayName() {
         return name + " (" + country + ")";
     }
 
+    /**
+     * Returns {@link #displayName()} for UI combo boxes.
+     *
+     * @return palette display name
+     */
     @Override
     public String toString() {
         return displayName();

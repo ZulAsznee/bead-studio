@@ -27,6 +27,9 @@ public final class ProjectFileService {
 
     private final ObjectMapper mapper;
 
+    /**
+     * Creates a project file service with a configured Jackson {@link ObjectMapper}.
+     */
     public ProjectFileService() {
         this.mapper = new ObjectMapper();
         this.mapper.registerModule(new JavaTimeModule());
@@ -37,6 +40,14 @@ public final class ProjectFileService {
     public record LoadedProject(BeadProject project, BufferedImage sourceImage) {
     }
 
+    /**
+     * Saves the project metadata and optional source raster image into a {@code .beadproj} ZIP archive.
+     *
+     * @param targetFile destination {@code .beadproj} file path
+     * @param project project model to serialize into {@code project.json}
+     * @param sourceImage optional source image written as {@code source.png}
+     * @throws IOException if writing the archive fails
+     */
     public void save(Path targetFile, BeadProject project, BufferedImage sourceImage) throws IOException {
         if (project == null) {
             throw new IllegalArgumentException("Project must not be null");
@@ -64,6 +75,13 @@ public final class ProjectFileService {
         }
     }
 
+    /**
+     * Loads a {@code .beadproj} ZIP archive, deserializing {@code project.json} and {@code source.png}.
+     *
+     * @param archiveFile path to the {@code .beadproj} archive
+     * @return loaded project model and source image
+     * @throws IOException if the archive is missing or malformed
+     */
     public LoadedProject load(Path archiveFile) throws IOException {
         if (!Files.exists(archiveFile)) {
             throw new IOException("Project file does not exist: " + archiveFile);

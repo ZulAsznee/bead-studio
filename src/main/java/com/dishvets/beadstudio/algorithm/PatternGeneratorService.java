@@ -26,13 +26,33 @@ import java.util.Random;
  */
 public final class PatternGeneratorService {
 
+    /**
+     * Callback notified during multi-stage pattern generation progress.
+     */
     @FunctionalInterface
     public interface ProgressCallback {
+        /**
+         * Reports generation progress.
+         *
+         * @param fraction completion fraction in {@code [0.0, 1.0]}
+         * @param stageMessage localized description of the active stage
+         */
         void onProgress(double fraction, String stageMessage);
     }
 
     private final ContentAdaptiveDownscaler downscaler = new ContentAdaptiveDownscaler();
 
+    /**
+     * Converts a raster image into a quantized {@link BeadProject} mapped to catalog bead articles.
+     *
+     * @param sourceImage input raster image
+     * @param settings pattern dimensions, quantization limits, and algorithm flags
+     * @param palette candidate bead articles from the selected palette
+     * @param symbols ordered chart symbol definitions
+     * @param projectName display name assigned to the generated project
+     * @param progress optional callback receiving stage progress updates
+     * @return generated {@link BeadProject} with legend counts and grid matrix populated
+     */
     public BeadProject generate(BufferedImage sourceImage,
                                 PatternSettings settings,
                                 List<BeadArticle> palette,

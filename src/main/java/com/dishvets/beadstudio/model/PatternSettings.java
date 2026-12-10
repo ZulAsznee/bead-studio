@@ -53,6 +53,11 @@ public class PatternSettings {
     public boolean isDespeckle() { return despeckle; }
     public void setDespeckle(boolean despeckle) { this.despeckle = despeckle; }
 
+    /**
+     * Creates a deep copy of these pattern generation settings.
+     *
+     * @return cloned settings instance
+     */
     public PatternSettings copy() {
         return new PatternSettings(width, height, maxColors, paletteId,
                 adaptiveDownscaling, deltaEMergeThreshold, reservePercent, despeckle);

@@ -28,10 +28,32 @@ public final class PresetImageFactory {
             this.defaultHeight = defaultHeight;
         }
 
+        /**
+         * Returns the localized preset display label.
+         *
+         * @return display label
+         */
         public String getLabel() { return label; }
+
+        /**
+         * Returns the default bead grid width recommended for this preset.
+         *
+         * @return default width in beads
+         */
         public int getDefaultWidth() { return defaultWidth; }
+
+        /**
+         * Returns the default bead grid height recommended for this preset.
+         *
+         * @return default height in beads
+         */
         public int getDefaultHeight() { return defaultHeight; }
 
+        /**
+         * Returns {@link #getLabel()} for display inside UI combo boxes.
+         *
+         * @return display label
+         */
         @Override
         public String toString() { return label; }
     }
@@ -39,6 +61,12 @@ public final class PresetImageFactory {
     private PresetImageFactory() {
     }
 
+    /**
+     * Renders a sample high-resolution raster image for the given built-in preset.
+     *
+     * @param preset selected preset type
+     * @return rendered {@link BufferedImage}
+     */
     public static BufferedImage createPresetImage(PresetType preset) {
         return switch (preset) {
             case FLORAL -> renderFloralRosette();

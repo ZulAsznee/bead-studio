@@ -20,10 +20,20 @@ public final class CatalogRepository {
 
     private final DatabaseManager db;
 
+    /**
+     * Creates a catalog repository backed by the given database manager.
+     *
+     * @param db database manager providing SQLite connections
+     */
     public CatalogRepository(DatabaseManager db) {
         this.db = db;
     }
 
+    /**
+     * Retrieves all bead manufacturers ordered by ID.
+     *
+     * @return list of manufacturers in the catalog
+     */
     public List<Manufacturer> findAllManufacturers() {
         String sql = "SELECT id, name, country FROM manufacturers ORDER BY id";
         List<Manufacturer> list = new ArrayList<>();
@@ -43,6 +53,11 @@ public final class CatalogRepository {
         }
     }
 
+    /**
+     * Retrieves all bead palettes joined with their manufacturer details.
+     *
+     * @return list of available bead palettes ordered by ID
+     */
     public List<BeadPalette> findAllPalettes() {
         String sql = """
                 SELECT p.id, p.manufacturer_id, m.name AS manufacturer_name, m.country,
@@ -72,10 +87,22 @@ public final class CatalogRepository {
         }
     }
 
+    /**
+     * Looks up a single bead palette by its ID.
+     *
+     * @param paletteId unique palette identifier
+     * @return matching palette if present
+     */
     public Optional<BeadPalette> findPaletteById(int paletteId) {
         return findAllPalettes().stream().filter(p -> p.id() == paletteId).findFirst();
     }
 
+    /**
+     * Retrieves all bead articles belonging to a specific palette.
+     *
+     * @param paletteId unique palette identifier
+     * @return list of bead articles in the palette ordered by ID
+     */
     public List<BeadArticle> findArticlesByPalette(int paletteId) {
         String sql = """
                 SELECT id, palette_id, code, name, hex_color, lab_l, lab_a, lab_b, text_dark
@@ -108,6 +135,11 @@ public final class CatalogRepository {
         }
     }
 
+    /**
+     * Retrieves all chart symbols ordered by display priority.
+     *
+     * @return ordered list of symbol definitions
+     */
     public List<SymbolDef> findAllSymbols() {
         String sql = "SELECT id, character, sort_order FROM symbols ORDER BY sort_order, id";
         List<SymbolDef> list = new ArrayList<>();

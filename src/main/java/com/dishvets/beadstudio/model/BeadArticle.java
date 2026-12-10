@@ -17,6 +17,11 @@ public record BeadArticle(
         double labB,
         boolean textDark
 ) {
+    /**
+     * Returns this bead's precomputed color as a {@link LabColor} value.
+     *
+     * @return CIELAB color coordinates
+     */
     @JsonIgnore
     public LabColor labColor() {
         return new LabColor(labL, labA, labB);

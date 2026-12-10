@@ -47,6 +47,9 @@ public final class BeadPatternCanvas extends Canvas {
     private final List<CellChange> activeStroke = new ArrayList<>();
     private boolean painting = false;
 
+    /**
+     * Creates an interactive bead pattern canvas with mouse painting and hover handlers attached.
+     */
     public BeadPatternCanvas() {
         addEventHandler(MouseEvent.MOUSE_PRESSED, this::handleMousePressed);
         addEventHandler(MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
@@ -54,50 +57,103 @@ public final class BeadPatternCanvas extends Canvas {
         addEventHandler(MouseEvent.MOUSE_MOVED, this::handleMouseMoved);
     }
 
+    /**
+     * Enables or disables interactive mouse painting on this canvas.
+     *
+     * @param interactive {@code true} to allow click/drag bead painting
+     */
     public void setInteractive(boolean interactive) {
         this.interactive = interactive;
     }
 
+    /**
+     * Enables or disables coordinate ruler labels along the top and left edges.
+     *
+     * @param showRulers {@code true} to render row/column coordinate rulers
+     */
     public void setShowRulers(boolean showRulers) {
         this.showRulers = showRulers;
     }
 
+    /**
+     * Binds a pattern project to this canvas and triggers a full redraw.
+     *
+     * @param project project to display (may be {@code null})
+     */
     public void setProject(BeadProject project) {
         this.project = project;
         redraw();
     }
 
+    /**
+     * Updates the zoom multiplier and redraws the canvas.
+     *
+     * @param zoomScale scale factor (e.g., {@code 1.0} for 100%)
+     */
     public void setZoomScale(double zoomScale) {
         this.zoomScale = zoomScale;
         redraw();
     }
 
+    /**
+     * Shows or hides 1x1 and 10x10 grid lines and redraws the canvas.
+     *
+     * @param showGrid {@code true} to draw grid lines
+     */
     public void setShowGrid(boolean showGrid) {
         this.showGrid = showGrid;
         redraw();
     }
 
+    /**
+     * Shows or hides legend symbols inside bead cells and redraws the canvas.
+     *
+     * @param showSymbols {@code true} to draw symbols
+     */
     public void setShowSymbols(boolean showSymbols) {
         this.showSymbols = showSymbols;
         redraw();
     }
 
+    /**
+     * Sets the active legend ID painted by primary mouse clicks and drags.
+     *
+     * @param activeLegendId legend entry ID to paint
+     */
     public void setActiveLegendId(int activeLegendId) {
         this.activeLegendId = activeLegendId;
     }
 
+    /**
+     * Registers a listener notified when the pointer moves over a bead cell.
+     *
+     * @param onCellHover callback receiving hovered cell coordinates and legend entry
+     */
     public void setOnCellHover(Consumer<CellHoverInfo> onCellHover) {
         this.onCellHover = onCellHover;
     }
 
+    /**
+     * Registers a listener invoked when a completed brush stroke modifies cells.
+     *
+     * @param onStrokeCommitted callback receiving the list of cell changes for undo/redo tracking
+     */
     public void setOnStrokeCommitted(Consumer<List<CellChange>> onStrokeCommitted) {
         this.onStrokeCommitted = onStrokeCommitted;
     }
 
+    /**
+     * Registers a lightweight callback invoked immediately whenever a cell changes during painting.
+     *
+     * @param onLiveCellPainted callback invoked to refresh live BOM counts
+     */
     public void setOnLiveCellPainted(Runnable onLiveCellPainted) {
         this.onLiveCellPainted = onLiveCellPainted;
     }
 
+    /**
+     * Repaints the full canvas including rulers, bead cells, symbols, and 10x10 grid lines.
+     */
     public void redraw() {
         if (project == null || project.getGridWidth() == 0 || project.getGridHeight() == 0) {
             setWidth(400);

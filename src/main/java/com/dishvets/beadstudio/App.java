@@ -16,11 +16,20 @@ public class App extends Application {
 
     private AppContext appContext;
 
+    /**
+     * Initializes the application dependency context and SQLite catalog before the UI starts.
+     */
     @Override
     public void init() {
         this.appContext = new AppContext();
     }
 
+    /**
+     * Loads the main FXML layout, applies stylesheets, and displays the primary stage.
+     *
+     * @param primaryStage primary JavaFX window created by the runtime
+     * @throws Exception if the FXML resource cannot be loaded
+     */
     @Override
     public void start(Stage primaryStage) throws Exception {
         URL fxmlUrl = App.class.getResource("/com/dishvets/beadstudio/ui/main-view.fxml");
@@ -45,6 +54,11 @@ public class App extends Application {
         primaryStage.show();
     }
 
+    /**
+     * Launches the JavaFX application.
+     *
+     * @param args command-line arguments
+     */
     public static void main(String[] args) {
         launch(args);
     }

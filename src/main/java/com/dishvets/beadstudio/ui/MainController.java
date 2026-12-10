@@ -145,6 +145,14 @@ public final class MainController {
     private int activeLegendId = 0;
     private boolean suppressPresetListener = false;
 
+    /**
+     * Constructs the controller with injected application services.
+     *
+     * @param catalogRepository SQLite catalog repository
+     * @param generatorService raster-to-bead pattern generation service
+     * @param projectFileService {@code .beadproj} archive persistence service
+     * @param exportService CSV/PNG export and sheet rendering service
+     */
     public MainController(CatalogRepository catalogRepository,
                           PatternGeneratorService generatorService,
                           ProjectFileService projectFileService,
@@ -155,6 +163,10 @@ public final class MainController {
         this.exportService = exportService;
     }
 
+    /**
+     * Initializes FXML controls, binds canvas callbacks, loads catalog palettes,
+     * and generates the initial sample preset pattern.
+     */
     @FXML
     public void initialize() {
         setupCanvases();
@@ -356,6 +368,9 @@ public final class MainController {
 
     // --- Actions ---
 
+    /**
+     * Opens a raster image file from disk and triggers pattern generation.
+     */
     @FXML
     public void onOpenImage() {
         FileChooser chooser = new FileChooser();
@@ -395,11 +410,17 @@ public final class MainController {
         }
     }
 
+    /**
+     * Triggers asynchronous bead pattern generation from the active source image and UI settings.
+     */
     @FXML
     public void onGeneratePattern() {
         runGenerationAsync(true);
     }
 
+    /**
+     * Opens an existing {@code .beadproj} archive and restores the project, source image, and controls.
+     */
     @FXML
     public void onOpenProject() {
         FileChooser chooser = new FileChooser();
@@ -434,6 +455,9 @@ public final class MainController {
         }
     }
 
+    /**
+     * Saves the active project to its current {@code .beadproj} file or prompts via Save As.
+     */
     @FXML
     public void onSaveProject() {
         if (currentProject == null) {
@@ -446,6 +470,9 @@ public final class MainController {
         saveToFile(currentProjectFile);
     }
 
+    /**
+     * Prompts for a destination path and saves the active project as a {@code .beadproj} archive.
+     */
     @FXML
     public void onSaveProjectAs() {
         if (currentProject == null) {
@@ -473,6 +500,9 @@ public final class MainController {
         }
     }
 
+    /**
+     * Exports the Bill of Materials (BOM) to a UTF-8 CSV file.
+     */
     @FXML
     public void onExportBomCsv() {
         if (currentProject == null) {
@@ -494,6 +524,9 @@ public final class MainController {
         }
     }
 
+    /**
+     * Exports the pattern grid and legend as a printable PNG image.
+     */
     @FXML
     public void onExportPng() {
         if (currentProject == null) {
@@ -521,6 +554,10 @@ public final class MainController {
         }
     }
 
+    /**
+     * Prints or exports the pattern sheet to PDF via JavaFX {@link PrinterJob},
+     * falling back to PNG export if no printers are configured.
+     */
     @FXML
     public void onExportPdf() {
         if (currentProject == null) {
@@ -559,16 +596,25 @@ public final class MainController {
         }
     }
 
+    /**
+     * Increases canvas zoom by 20%.
+     */
     @FXML
     public void onZoomIn() {
         setZoom(zoomScale + 0.2);
     }
 
+    /**
+     * Decreases canvas zoom by 20%.
+     */
     @FXML
     public void onZoomOut() {
         setZoom(zoomScale - 0.2);
     }
 
+    /**
+     * Resets canvas zoom to 100%.
+     */
     @FXML
     public void onZoomReset() {
         setZoom(1.0);
@@ -580,18 +626,27 @@ public final class MainController {
         editorCanvas.setZoomScale(zoomScale);
     }
 
+    /**
+     * Toggles visibility of the 1x1 and 10x10 pattern grid lines.
+     */
     @FXML
     public void onToggleGrid() {
         boolean active = btnGridToggle.isSelected();
         editorCanvas.setShowGrid(active);
     }
 
+    /**
+     * Toggles visibility of chart symbols inside bead cells.
+     */
     @FXML
     public void onToggleSymbols() {
         boolean active = btnSymbolsToggle.isSelected();
         editorCanvas.setShowSymbols(active);
     }
 
+    /**
+     * Undoes the most recent canvas brush stroke or legend article replacement.
+     */
     @FXML
     public void onUndo() {
         if (!undoStack.isEmpty()) {
@@ -603,6 +658,9 @@ public final class MainController {
         }
     }
 
+    /**
+     * Redoes the most recently undone canvas stroke or article replacement.
+     */
     @FXML
     public void onRedo() {
         if (!redoStack.isEmpty()) {
@@ -614,6 +672,9 @@ public final class MainController {
         }
     }
 
+    /**
+     * Closes the application window.
+     */
     @FXML
     public void onExit() {
         Window w = window();
@@ -622,6 +683,9 @@ public final class MainController {
         }
     }
 
+    /**
+     * Displays application version and feature summary information.
+     */
     @FXML
     public void onAbout() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);

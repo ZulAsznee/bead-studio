@@ -42,6 +42,14 @@ public final class ReplaceBeadDialog {
     private ReplaceBeadDialog() {
     }
 
+    /**
+     * Displays a modal dialog allowing the user to pick a replacement bead article from the catalog.
+     *
+     * @param owner parent window for modality
+     * @param currentEntry legend entry being replaced
+     * @param catalog available bead articles in the active palette
+     * @return chosen replacement article, or empty if cancelled
+     */
     public static Optional<BeadArticle> show(Window owner, LegendEntry currentEntry, List<BeadArticle> catalog) {
         ReplaceBeadDialog dialog = new ReplaceBeadDialog();
         return dialog.open(owner, currentEntry, catalog);

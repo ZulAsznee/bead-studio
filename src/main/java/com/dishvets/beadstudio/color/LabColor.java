@@ -7,6 +7,9 @@ public record LabColor(double l, double a, double b) {
 
     /**
      * Converts a packed sRGB integer (0xRRGGBB or 0xAARRGGBB) to CIELAB (D65).
+     *
+     * @param rgb packed sRGB integer
+     * @return converted CIELAB color
      */
     public static LabColor fromRgb(int rgb) {
         int r = (rgb >> 16) & 0xFF;
@@ -17,6 +20,11 @@ public record LabColor(double l, double a, double b) {
 
     /**
      * Converts 8-bit sRGB channels (0..255) to CIELAB (D65).
+     *
+     * @param r red channel (0..255)
+     * @param g green channel (0..255)
+     * @param b blue channel (0..255)
+     * @return converted CIELAB color
      */
     public static LabColor fromRgb(int r, int g, int b) {
         double rl = srgbToLinear(r / 255.0);
@@ -42,13 +50,19 @@ public record LabColor(double l, double a, double b) {
 
     /**
      * Parses a hex string such as "#DC2626" or "DC2626" into CIELAB.
+     *
+     * @param hex hex color string
+     * @return converted CIELAB color
      */
     public static LabColor fromHex(String hex) {
         return fromRgb(parseHexRgb(hex));
     }
 
     /**
-     * Parses a hex string into packed 0xRRGGBB integer.
+     * Parses a hex string into a packed 0xRRGGBB integer.
+     *
+     * @param hex hex color string with optional leading {@code #}
+     * @return packed 24-bit RGB integer
      */
     public static int parseHexRgb(String hex) {
         String clean = hex.startsWith("#") ? hex.substring(1) : hex;
@@ -56,7 +70,10 @@ public record LabColor(double l, double a, double b) {
     }
 
     /**
-     * Returns true when dark text (#0F172A) has better contrast over the given hex color than white text.
+     * Returns {@code true} when dark text (#0F172A) has better contrast over the given hex color than white text.
+     *
+     * @param hex background hex color string
+     * @return {@code true} if dark foreground text is recommended
      */
     public static boolean isTextDark(String hex) {
         int rgb = parseHexRgb(hex);

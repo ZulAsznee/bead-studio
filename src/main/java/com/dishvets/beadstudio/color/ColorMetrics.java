@@ -14,6 +14,10 @@ public final class ColorMetrics {
 
     /**
      * Computes Euclidean ΔE*76 distance between two CIELAB colors (fast pre-filter / clustering metric).
+     *
+     * @param c1 first CIELAB color
+     * @param c2 second CIELAB color
+     * @return Euclidean distance in CIELAB space
      */
     public static double deltaE76(LabColor c1, LabColor c2) {
         double dl = c1.l() - c2.l();
@@ -24,6 +28,10 @@ public final class ColorMetrics {
 
     /**
      * Computes squared Euclidean distance in CIELAB space (avoids sqrt during inner clustering loops).
+     *
+     * @param c1 first CIELAB color
+     * @param c2 second CIELAB color
+     * @return squared Euclidean distance in CIELAB space
      */
     public static double deltaE76Squared(LabColor c1, LabColor c2) {
         double dl = c1.l() - c2.l();
@@ -35,6 +43,10 @@ public final class ColorMetrics {
     /**
      * Computes CIEDE2000 (ΔE00) perceptual color difference per Sharma, Wu, Dalal (2005)
      * with standard parametric weights kL = kC = kH = 1.
+     *
+     * @param c1 first CIELAB color
+     * @param c2 second CIELAB color
+     * @return perceptual CIEDE2000 color difference
      */
     public static double ciede2000(LabColor c1, LabColor c2) {
         double l1 = c1.l(), a1 = c1.a(), b1 = c1.b();

@@ -28,8 +28,13 @@ import java.util.Map;
 public final class ExportService {
 
     /**
-     * Exports the Bill of Materials (BOM) to a UTF-8 CSV file with BOM marker (`\uFEFF`)
+     * Exports the Bill of Materials (BOM) to a UTF-8 CSV file with BOM marker ({@code \uFEFF})
      * for clean Excel compatibility on Windows.
+     *
+     * @param targetFile destination CSV path
+     * @param project pattern project whose active legend counts are exported
+     * @param palette active bead palette used for bead weight calculation
+     * @throws IOException if writing the CSV file fails
      */
     public void exportBomCsv(Path targetFile, BeadProject project, BeadPalette palette) throws IOException {
         double avgWeight = palette != null ? palette.avgBeadWeightGrams() : 0.011;
@@ -61,8 +66,15 @@ public final class ExportService {
     }
 
     /**
-     * Renders a crisp printable PNG pattern sheet containing the coordinate grid, symbols,
+     * Renders and writes a printable PNG pattern sheet containing the coordinate grid, symbols,
      * and the color/article legend key.
+     *
+     * @param targetFile destination PNG file path
+     * @param project pattern project to render
+     * @param palette active palette used for metadata and weight calculation
+     * @param showGrid whether to draw 1x1 and 10x10 grid lines
+     * @param showSymbols whether to draw bead symbols inside cells
+     * @throws IOException if writing the PNG file fails
      */
     public void exportPatternPng(Path targetFile, BeadProject project, BeadPalette palette,
                                  boolean showGrid, boolean showSymbols) throws IOException {
@@ -73,6 +85,16 @@ public final class ExportService {
         ImageIO.write(sheet, "png", targetFile.toFile());
     }
 
+    /**
+     * Renders a full printable pattern sheet image containing header summary, coordinate grid,
+     * symbols, and Bill of Materials legend.
+     *
+     * @param project pattern project to render
+     * @param palette active palette used for metadata and weight calculation
+     * @param showGrid whether to draw grid lines
+     * @param showSymbols whether to draw symbols inside each bead cell
+     * @return rendered pattern sheet image
+     */
     public BufferedImage renderPatternSheet(BeadProject project, BeadPalette palette,
                                             boolean showGrid, boolean showSymbols) {
         int gridW = project.getGridWidth();

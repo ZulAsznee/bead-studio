@@ -26,10 +26,18 @@ public final class DatabaseManager {
 
     private final String jdbcUrl;
 
+    /**
+     * Creates a database manager targeting the default catalog path under the user's home directory.
+     */
     public DatabaseManager() {
         this(defaultDbPath());
     }
 
+    /**
+     * Creates a database manager targeting a specific SQLite file path.
+     *
+     * @param dbPath path to the SQLite database file
+     */
     public DatabaseManager(Path dbPath) {
         try {
             if (dbPath.getParent() != null) {
@@ -41,10 +49,21 @@ public final class DatabaseManager {
         this.jdbcUrl = "jdbc:sqlite:" + dbPath.toAbsolutePath();
     }
 
+    /**
+     * Returns the default SQLite catalog file location ({@code ~/.beadstudio/catalog.db}).
+     *
+     * @return default database file path
+     */
     public static Path defaultDbPath() {
         return Path.of(System.getProperty("user.home"), ".beadstudio", "catalog.db");
     }
 
+    /**
+     * Opens a new SQLite JDBC connection with foreign key constraints enabled.
+     *
+     * @return active JDBC connection
+     * @throws SQLException if opening or configuring the connection fails
+     */
     public Connection openConnection() throws SQLException {
         Connection conn = DriverManager.getConnection(jdbcUrl);
         try (Statement st = conn.createStatement()) {
